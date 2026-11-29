@@ -1,8 +1,11 @@
+import { DEMO_DB_PATH } from './demo-db'
+
 /**
  * Picks the database connection string.
- *  - Local dev: falls back to a SQLite file.
- *  - Vercel: a Postgres URL is mandatory (the filesystem is read-only/ephemeral), so a missing
- *    one is a hard error instead of silently using an empty SQLite file.
+ *  - A Postgres URL (DATABASE_URL / POSTGRES_URL / Marketplace-prefixed) always wins.
+ *  - Local dev: SQLite file next to the project.
+ *  - Vercel without a database: the bundled, pre-seeded demo SQLite copied to /tmp (see demo-db.ts).
+ *    Demo only — /tmp is ephemeral and per-instance, so edits and leads do not persist.
  */
 const NOT_POOLED = /(UNPOOLED|NON_POOLING|PRISMA|NO_SSL)/
 
@@ -17,12 +20,7 @@ export function resolveDatabaseUrl(env: Record<string, string | undefined> = pro
   )
   if (prefixed) return env[prefixed] as string
 
-  if (env.VERCEL) {
-    throw new Error(
-      '[payload] DATABASE_URL is not set. In Vercel: Storage -> create/connect a Neon Postgres database ' +
-        'and make sure the variable is enabled for the Preview and Production environments, then redeploy.',
-    )
-  }
+  if (env.VERCEL) return `file:${DEMO_DB_PATH}`
   return 'file:./tien-phuoc-tai.db'
 }
 

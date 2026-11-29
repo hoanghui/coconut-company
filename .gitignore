@@ -35,3 +35,6 @@ next-env.d.ts
 *.db-journal
 /media
 tsconfig.tsbuildinfo
+
+# Pre-seeded demo database shipped to Vercel (fake data only)
+!data/demo.db

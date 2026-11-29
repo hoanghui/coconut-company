@@ -19,8 +19,11 @@ describe('resolveDatabaseUrl', () => {
   it('falls back to a SQLite file locally', () => {
     expect(resolveDatabaseUrl({})).toBe('file:./tien-phuoc-tai.db')
   })
-  it('refuses to fall back to SQLite on Vercel', () => {
-    expect(() => resolveDatabaseUrl({ VERCEL: '1' })).toThrow(/DATABASE_URL is not set/)
+  it('uses the bundled demo database in /tmp on Vercel when no Postgres URL exists', () => {
+    expect(resolveDatabaseUrl({ VERCEL: '1' })).toBe('file:/tmp/tien-phuoc-tai-demo.db')
+  })
+  it('still prefers a real Postgres URL on Vercel', () => {
+    expect(resolveDatabaseUrl({ VERCEL: '1', DATABASE_URL: pg })).toBe(pg)
   })
   it('detects postgres URLs', () => {
     expect(isPostgresUrl(pg)).toBe(true)

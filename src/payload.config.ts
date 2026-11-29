@@ -9,6 +9,8 @@ import { vi } from '@payloadcms/translations/languages/vi'
 import sharp from 'sharp'
 
 import { isPostgresUrl, resolveDatabaseUrl } from '@/lib/database-url'
+import { DEMO_DB_PATH, prepareDemoDb } from '@/lib/demo-db'
+import { resolvePayloadSecret } from '@/lib/secret'
 import { Users } from '@/collections/Users'
 import { Media } from '@/collections/Media'
 import { ProductCategories } from '@/collections/ProductCategories'
@@ -23,8 +25,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const databaseUrl = resolveDatabaseUrl()
 const isPostgres = isPostgresUrl(databaseUrl)
 
-if (!process.env.PAYLOAD_SECRET) {
-  throw new Error('[payload] PAYLOAD_SECRET is not set. Copy .env.example to .env first.')
+if (databaseUrl === `file:${DEMO_DB_PATH}`) {
+  prepareDemoDb()
+  console.warn('[payload] Using the bundled demo database (ephemeral). Set DATABASE_URL to a Postgres URL for real data.')
 }
 
 export default buildConfig({
@@ -48,7 +51,7 @@ export default buildConfig({
   collections: [Products, ProductCategories, Articles, ArticleCategories, Media, Leads, Users],
   globals: [SiteSettings],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET,
+  secret: resolvePayloadSecret(),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: isPostgres
     ? postgresAdapter({ pool: { connectionString: databaseUrl } })

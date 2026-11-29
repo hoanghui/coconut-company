@@ -62,6 +62,18 @@ tests/
 Sửa trong admin → website cập nhật ngay (revalidate theo từng trang), có thêm làm tươi nền mỗi 5 phút.
 Form liên hệ lưu vào **Liên hệ khách hàng** (có trạng thái Mới / Đã liên hệ / Đã chốt).
 
+## Chế độ demo trên Vercel (không cần biến môi trường)
+
+Nếu **không** đặt `DATABASE_URL` / `PAYLOAD_SECRET`, bản deploy tự chạy ở chế độ demo:
+
+- Dùng file SQLite dựng sẵn `data/demo.db` (dữ liệu mẫu), được sao ra `/tmp` khi khởi động.
+- Khoá đăng nhập admin tự suy ra từ ID dự án Vercel (không nằm trong repo).
+- **Giới hạn:** `/tmp` là tạm thời và riêng từng instance → chỉnh sửa trong admin, liên hệ khách gửi và ảnh upload
+  **không được lưu bền**, có thể biến mất khi instance khởi động lại. Chỉ dùng để demo.
+- Mật khẩu admin của DB demo do người dựng bản demo giữ; đổi bằng cách dùng Postgres thật (bên dưới) rồi `pnpm seed`.
+
+Khi cần dữ liệu thật: làm theo phần Neon bên dưới. Có `DATABASE_URL` Postgres là web tự chuyển sang Postgres.
+
 ## Deploy (Vercel + Neon)
 
 1. Import repo vào Vercel. Nếu deploy từ branch không phải Production Branch, build chạy ở môi trường **Preview**.
