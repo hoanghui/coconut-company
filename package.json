@@ -9,14 +9,15 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "tsx scripts/db-init.ts && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "seed": "tsx scripts/seed.ts",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "db:init": "tsx scripts/db-init.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
