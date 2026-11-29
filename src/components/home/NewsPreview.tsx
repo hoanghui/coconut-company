@@ -4,10 +4,10 @@ import SectionHeading from '../ui/SectionHeading'
 import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
 import NewsCard from '../news/NewsCard'
-import { articles } from '../../data/news'
+import { getArticles } from '@/lib/data'
 
-export default function NewsPreview() {
-  const latest = articles.slice(0, 3)
+export default async function NewsPreview() {
+  const latest = await getArticles({ limit: 3 })
 
   return (
     <section className="bg-brand-50/50 py-20 lg:py-28">

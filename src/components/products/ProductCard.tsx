@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import { ArrowUpRight, Boxes, Layers, Leaf, Ribbon, Sprout, Waves } from 'lucide-react'
-import ArtPanel from '../ui/ArtPanel'
+import CmsImage from '../ui/CmsImage'
 import Badge from '../ui/Badge'
-import type { Product, ProductCategory } from '../../data/products'
+import type { ProductView } from '@/lib/types'
 
-const categoryIcons: Record<ProductCategory, typeof Sprout> = {
+const categoryIcons: Record<string, typeof Sprout> = {
   'xo-dua': Sprout,
   'mun-dua': Layers,
   'gia-the': Boxes,
@@ -12,17 +12,18 @@ const categoryIcons: Record<ProductCategory, typeof Sprout> = {
   'phu-kien': Ribbon,
 }
 
-export default function ProductCard({ product }: { product: Product }) {
-  const Icon = categoryIcons[product.category] ?? Waves
+export default function ProductCard({ product }: { product: ProductView }) {
+  const Icon = categoryIcons[product.category.slug] ?? Waves
 
   return (
     <Link
-      to={`/san-pham/${product.slug}`}
+      href={`/san-pham/${product.slug}`}
       className="group flex flex-col overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-soft transition-all duration-200 hover:-translate-y-1 hover:shadow-lift"
     >
       <div className="relative overflow-hidden">
-        <ArtPanel
-          seed={product.seed}
+        <CmsImage
+          image={product.images[0]}
+          seed={product.slug}
           icon={Icon}
           className="aspect-[4/3] transition-transform duration-500 group-hover:scale-110"
         />

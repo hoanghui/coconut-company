@@ -11,7 +11,7 @@ export default function Badge({
     <span
       className={clsx(
         'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold shadow-sm',
-        tone === 'clay' && 'bg-clay-500 text-white',
+        tone === 'clay' && 'bg-clay-400 text-brand-950',
         tone === 'brand' && 'bg-brand-600 text-white',
       )}
     >

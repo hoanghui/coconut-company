@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import clsx from 'clsx'
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost'
@@ -8,7 +8,7 @@ const variants: Record<Variant, string> = {
   primary:
     'bg-brand-600 text-white hover:bg-brand-700 shadow-soft hover:shadow-lift',
   secondary:
-    'bg-clay-500 text-white hover:bg-clay-600 shadow-soft hover:shadow-lift',
+    'bg-clay-400 text-brand-950 hover:bg-clay-300 shadow-soft hover:shadow-lift',
   outline:
     'border border-brand-600/30 text-brand-700 hover:bg-brand-50',
   ghost: 'text-brand-700 hover:bg-brand-100/70',
@@ -45,7 +45,7 @@ export default function Button({
 
   if (to) {
     return (
-      <Link to={to} className={classes} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
+      <Link href={to} className={classes} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
         {children}
         {icon}
       </Link>

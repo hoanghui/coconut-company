@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": ["react", "typescript", "oxc", "nextjs"],
+  "ignorePatterns": [".next", "src/payload-types.ts", "src/app/(payload)/admin/importMap.js"],
   "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/rules-of-hooks": "error"
   }
 }

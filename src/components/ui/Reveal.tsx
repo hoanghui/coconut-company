@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useRef, useState } from 'react'
 import type { ElementType, ReactNode } from 'react'
 import clsx from 'clsx'
@@ -8,6 +10,8 @@ interface RevealProps {
   delay?: number
   className?: string
   as?: ElementType
+  /** 3D entrance: flip (default) tilts up from the bottom edge, left/right swing in, zoom pushes forward. */
+  fx?: 'flip' | 'left' | 'right' | 'zoom'
 }
 
 /**
@@ -16,16 +20,14 @@ interface RevealProps {
  * class from index.css; falls back to always-visible if IntersectionObserver
  * isn't available.
  */
-const supportsObserver = typeof IntersectionObserver !== 'undefined'
-
-export default function Reveal({ children, delay = 0, className, as: Tag = 'div' }: RevealProps) {
+export default function Reveal({ children, delay = 0, className, as: Tag = 'div', fx = 'flip' }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null)
-  // Environments without IntersectionObserver just render visible up front.
-  const [visible, setVisible] = useState(!supportsObserver)
+  // Start hidden on both server and client so hydration matches; the effect reveals it.
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const node = ref.current
-    if (!node || !supportsObserver) return
+    if (!node) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -44,6 +46,7 @@ export default function Reveal({ children, delay = 0, className, as: Tag = 'div'
   return (
     <Tag
       ref={ref}
+      data-fx={fx}
       className={clsx('reveal', visible && 'is-visible', className)}
       style={{ '--reveal-delay': `${delay}ms` } as React.CSSProperties}
     >

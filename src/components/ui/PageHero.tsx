@@ -1,6 +1,7 @@
 import { ChevronRight, Home } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import Container from './Container'
+import TornEdge from './TornEdge'
 
 export default function PageHero({
   eyebrow,
@@ -14,7 +15,7 @@ export default function PageHero({
   breadcrumb: string
 }) {
   return (
-    <section className="relative overflow-hidden bg-brand-950 py-16 text-white sm:py-20">
+    <section className="relative overflow-hidden bg-brand-900 pt-16 text-white sm:pt-24">
       <div
         className="pointer-events-none absolute inset-0 opacity-20"
         style={{
@@ -25,17 +26,17 @@ export default function PageHero({
       />
       <Container className="relative">
         <div className="flex items-center gap-1.5 text-xs text-brand-300">
-          <Link to="/" className="flex items-center gap-1 hover:text-white">
+          <Link href="/" className="flex items-center gap-1 hover:text-white">
             <Home className="h-3.5 w-3.5" /> Trang chủ
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
           <span className="text-brand-100">{breadcrumb}</span>
         </div>
 
-        <span className="mt-6 inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide text-brand-100 uppercase">
+        <span className="mt-6 inline-flex items-center rounded-full bg-clay-400 px-3 py-1 text-xs font-bold tracking-wide text-brand-950 uppercase">
           {eyebrow}
         </span>
-        <h1 className="mt-4 max-w-2xl text-balance font-display text-3xl font-semibold sm:text-4xl lg:text-5xl">
+        <h1 className="mt-4 max-w-3xl text-balance font-display text-4xl font-extrabold tracking-[0.08em] text-clay-400 sm:text-5xl lg:text-6xl">
           {title}
         </h1>
         {description && (
@@ -44,6 +45,7 @@ export default function PageHero({
           </p>
         )}
       </Container>
+      <TornEdge fill="var(--color-sand-50)" className="mt-12 -mb-px" seed={13} />
     </section>
   )
 }
