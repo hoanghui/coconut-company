@@ -64,11 +64,15 @@ Form liên hệ lưu vào **Liên hệ khách hàng** (có trạng thái Mới /
 
 ## Deploy (Vercel + Neon)
 
-1. Tạo DB Postgres (Neon), lấy `DATABASE_URL`.
-2. Đặt biến môi trường trên Vercel: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`,
-   `BLOB_READ_WRITE_TOKEN` (tạo Blob store), và **lần deploy đầu** thêm `PAYLOAD_DB_PUSH=true` để tự tạo bảng.
-   (Cho production thật nên chuyển sang `payload migrate:create` + `payload migrate`.)
-3. Chạy `pnpm seed` một lần với `DATABASE_URL` trỏ tới DB đó.
+1. Import repo vào Vercel. Nếu deploy từ branch không phải Production Branch, build chạy ở môi trường **Preview**.
+2. **Storage → Create Database → Neon** (Vercel tự thêm `DATABASE_URL`; bật cho cả Preview + Production).
+   **Storage → Blob** để có `BLOB_READ_WRITE_TOKEN` (ảnh upload từ admin).
+3. Environment Variables (tick Production + Preview): `PAYLOAD_SECRET` (`openssl rand -hex 32`), `NEXT_PUBLIC_SITE_URL`.
+4. Deploy. Lệnh build là `tsx scripts/db-init.ts && next build`: bước đầu tạo bảng Postgres **một lần** rồi mới build.
+   (Payload không tự tạo bảng khi `NODE_ENV=production`, nên cần bước này.) Thiếu `DATABASE_URL` trên Vercel sẽ báo lỗi rõ ràng.
+5. Nạp dữ liệu mẫu từ máy bạn: `npx vercel env pull .env.production.local`, nạp biến, rồi `pnpm seed`.
+
+Khi đổi/xoá cột trong collection, chuyển sang migration thật (`payload migrate:create` + `payload migrate`) vì `db-init` không chạy được các thay đổi cần xác nhận.
 
 ## Trước khi giao cho khách
 
