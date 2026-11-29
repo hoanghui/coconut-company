@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+
+  /* Deep forest green — primary brand color */
+  --color-brand-50: #f2f8f0;
+  --color-brand-100: #e0eeda;
+  --color-brand-200: #c1ddb6;
+  --color-brand-300: #98c489;
+  --color-brand-400: #6ea55f;
+  --color-brand-500: #4d8740;
+  --color-brand-600: #386b30;
+  --color-brand-700: #2d5527;
+  --color-brand-800: #254321;
+  --color-brand-900: #16281a;
+  --color-brand-950: #0d1a10;
+
+  /* Warm coir / husk terracotta — accent color */
+  --color-clay-50: #fdf6ee;
+  --color-clay-100: #f8e8d4;
+  --color-clay-200: #f0cea6;
+  --color-clay-300: #e6ac6e;
+  --color-clay-400: #dc8a45;
+  --color-clay-500: #c96e2b;
+  --color-clay-600: #a85521;
+  --color-clay-700: #86411d;
+  --color-clay-800: #6c351e;
+  --color-clay-900: #4a2415;
+
+  /* Warm sand background */
+  --color-sand-50: #fdfbf6;
+  --color-sand-100: #f8f3e8;
+  --color-sand-200: #f0e7d4;
+
+  --shadow-soft: 0 4px 24px -8px rgb(22 40 26 / 0.12);
+  --shadow-lift: 0 20px 45px -15px rgb(22 40 26 / 0.25);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-brand-950);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-fade-up {
+    animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-out both;
+  }
+
+  /* Scroll-triggered reveal: toggled by the Reveal component once a section
+     enters the viewport. Starts hidden/offset, eases in on `.is-visible`. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-fade-up,
+  .animate-fade-in {
+    animation: none;
+  }
+}
