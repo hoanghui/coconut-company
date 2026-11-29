@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { RichText } from '@payloadcms/richtext-lexical/react'
 import { ArrowLeft, Calendar, Newspaper } from 'lucide-react'
 import Container from '@/components/ui/Container'
 import CmsImage from '@/components/ui/CmsImage'
@@ -103,7 +102,11 @@ export default async function NewsDetail({ params }: { params: Params }) {
             className="mt-10 aspect-[16/9] rounded-3xl shadow-soft"
           />
 
-          <RichText data={article.content} className="article-body mt-10" />
+          <div className="article-body mt-10">
+            {article.content.map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
         </Container>
       </article>
 

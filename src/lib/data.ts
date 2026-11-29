@@ -1,152 +1,61 @@
 import 'server-only'
-import { cache } from 'react'
-import { getPayload, type Where } from 'payload'
-import config from '@payload-config'
-import { company as defaultCompany, stats, processSteps, testimonials } from '@/data/company'
-import type {
-  Article,
-  ArticleCategory,
-  Lead,
-  Media,
-  Product,
-  ProductCategory,
-  SiteSetting,
-} from '@/payload-types'
-import type {
-  ArticleView,
-  CategoryView,
-  ImageView,
-  ProductView,
-  SeoView,
-  SiteContent,
-} from './types'
+import { company, processSteps, stats, testimonials } from '@/data/company'
+import { productCategories as rawCategories, products as rawProducts } from '@/data/products'
+import { articles as rawArticles } from '@/data/news'
+import { slugify } from './slugify'
+import type { ArticleView, CategoryView, ProductView, SiteContent } from './types'
 
-const getClient = cache(() => getPayload({ config }))
-
-/* ---------- mappers ---------- */
-
-function toImage(value: unknown): ImageView | undefined {
-  const m = value as Media | number | null | undefined
-  if (!m || typeof m !== 'object' || !m.url) return undefined
-  return { url: m.url, alt: m.alt, width: m.width ?? undefined, height: m.height ?? undefined }
-}
-
-function toCategory(value: unknown): CategoryView {
-  const c = value as ProductCategory | ArticleCategory | number
-  if (typeof c === 'object' && c) return { slug: c.slug, label: c.label }
-  return { slug: 'khac', label: 'Khác' }
-}
-
-function toSeo(seo: Product['seo'] | Article['seo']): SeoView {
-  return {
-    title: seo?.title ?? undefined,
-    description: seo?.description ?? undefined,
-    image: toImage(seo?.image),
-  }
-}
-
-function toProduct(p: Product): ProductView {
-  return {
-    slug: p.slug,
-    name: p.name,
-    category: toCategory(p.category),
-    tag: p.tag ?? undefined,
-    price: p.price,
-    priceValue: p.priceValue ?? undefined,
-    shortDescription: p.shortDescription,
-    description: p.description,
-    specs: (p.specs ?? []).map((s) => ({ label: s.label, value: s.value })),
-    images: (p.gallery ?? []).map((g) => toImage(g.image)).filter((i): i is ImageView => !!i),
-    featured: Boolean(p.featured),
-    seo: toSeo(p.seo),
-    updatedAt: p.updatedAt,
-  }
-}
-
-function toArticle(a: Article): ArticleView {
-  return {
-    slug: a.slug,
-    title: a.title,
-    excerpt: a.excerpt,
-    content: a.content as unknown as ArticleView['content'],
-    cover: toImage(a.cover),
-    category: toCategory(a.category),
-    publishedAt: a.publishedAt ?? a.createdAt,
-    seo: toSeo(a.seo),
-    updatedAt: a.updatedAt,
-  }
-}
+/**
+ * MOCK DATA LAYER — no CMS, no database, no network.
+ * Everything is read from the static files in src/data/*. The function signatures match the
+ * old CMS-backed layer, so pages and components did not need to change.
+ */
 
 /* ---------- site settings ---------- */
 
-const defaults: SiteContent = {
-  company: { ...defaultCompany },
+const siteContent: SiteContent = {
+  company: { ...company, latitude: 10.2433, longitude: 106.3756 },
   stats,
   processSteps,
   testimonials,
   seo: {},
 }
 
-export const getSiteContent = cache(async (): Promise<SiteContent> => {
-  try {
-    const payload = await getClient()
-    const s = (await payload.findGlobal({ slug: 'site-settings', depth: 1 })) as SiteSetting
-    if (!s?.name) return defaults
-    return {
-      company: {
-        name: s.name,
-        fullName: s.fullName,
-        shortTagline: s.shortTagline,
-        description: s.description,
-        founded: s.founded ?? undefined,
-        taxId: s.taxId ?? undefined,
-        hotline: s.hotline,
-        hotlineSecondary: s.hotlineSecondary ?? undefined,
-        email: s.email,
-        address: s.address,
-        factoryAddress: s.factoryAddress ?? undefined,
-        workingHours: s.workingHours ?? undefined,
-        latitude: s.latitude ?? undefined,
-        longitude: s.longitude ?? undefined,
-        social: {
-          facebook: s.social?.facebook ?? undefined,
-          zalo: s.social?.zalo ?? undefined,
-          youtube: s.social?.youtube ?? undefined,
-        },
-      },
-      stats: s.stats?.length ? s.stats.map(({ value, label }) => ({ value, label })) : defaults.stats,
-      processSteps: s.processSteps?.length
-        ? s.processSteps.map(({ title, description }) => ({ title, description }))
-        : defaults.processSteps,
-      testimonials: s.testimonials?.length
-        ? s.testimonials.map(({ name, role, quote }) => ({ name, role, quote }))
-        : defaults.testimonials,
-      heroImage: toImage(s.heroImage),
-      seo: {
-        title: s.seoTitle ?? undefined,
-        description: s.seoDescription ?? undefined,
-        image: toImage(s.seoImage),
-      },
-    }
-  } catch (err) {
-    // Settings feed every page; never take the whole site down because they failed to load.
-    console.error('[data] getSiteContent failed, using built-in defaults:', err)
-    return defaults
-  }
-})
+export async function getSiteContent(): Promise<SiteContent> {
+  return siteContent
+}
 
 /* ---------- products ---------- */
 
-export const getProductCategories = cache(async (): Promise<CategoryView[]> => {
-  const payload = await getClient()
-  const res = await payload.find({
-    collection: 'product-categories',
-    sort: 'order',
-    limit: 100,
-    pagination: false,
-  })
-  return res.docs.map((c) => ({ slug: c.slug, label: c.label }))
-})
+/** "2.200.000đ / tấn" -> 2200000; non-numeric prices ("Liên hệ") -> undefined */
+function parsePrice(price: string): number | undefined {
+  const m = price.match(/^([\d.]+)\s*đ/)
+  if (!m) return undefined
+  const n = Number(m[1].replace(/\./g, ''))
+  return Number.isFinite(n) && n > 0 ? n : undefined
+}
+
+const productCategories: CategoryView[] = rawCategories.map((c) => ({ slug: c.id, label: c.label }))
+
+const products: ProductView[] = rawProducts.map((p, i) => ({
+  slug: p.slug,
+  name: p.name,
+  category: productCategories.find((c) => c.slug === p.category) ?? { slug: p.category, label: 'Khác' },
+  tag: p.tag,
+  price: p.price,
+  priceValue: parsePrice(p.price),
+  shortDescription: p.shortDescription,
+  description: p.description,
+  specs: p.specs,
+  images: [],
+  featured: i < 6,
+  seo: {},
+  updatedAt: '2026-11-01T00:00:00.000Z',
+}))
+
+export async function getProductCategories(): Promise<CategoryView[]> {
+  return productCategories
+}
 
 export interface ProductQuery {
   category?: string
@@ -155,70 +64,56 @@ export interface ProductQuery {
   limit?: number
 }
 
-export const getProducts = cache(
-  async ({ category, q, featured, limit = 100 }: ProductQuery = {}): Promise<ProductView[]> => {
-    const payload = await getClient()
-    const and: Where[] = []
-    if (category) and.push({ 'category.slug': { equals: category } })
-    if (q?.trim()) and.push({ name: { like: q.trim() } })
-    if (featured) and.push({ featured: { equals: true } })
-    const res = await payload.find({
-      collection: 'products',
-      where: and.length ? { and } : undefined,
-      sort: '-createdAt',
-      limit,
-      depth: 2,
-    })
-    return res.docs.map(toProduct)
-  },
-)
+export async function getProducts({ category, q, featured, limit = 100 }: ProductQuery = {}): Promise<ProductView[]> {
+  const needle = q?.trim().toLowerCase()
+  return products
+    .filter((p) => !category || p.category.slug === category)
+    .filter((p) => !needle || p.name.toLowerCase().includes(needle))
+    .filter((p) => !featured || p.featured)
+    .slice(0, limit)
+}
 
-export const getProductBySlug = cache(async (slug: string): Promise<ProductView | null> => {
-  const payload = await getClient()
-  const res = await payload.find({
-    collection: 'products',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 2,
-  })
-  return res.docs[0] ? toProduct(res.docs[0]) : null
-})
+export async function getProductBySlug(slug: string): Promise<ProductView | null> {
+  return products.find((p) => p.slug === slug) ?? null
+}
 
 /* ---------- articles ---------- */
 
-export const getArticleCategories = cache(async (): Promise<CategoryView[]> => {
-  const payload = await getClient()
-  const res = await payload.find({ collection: 'article-categories', limit: 100, pagination: false })
-  return res.docs.map((c) => ({ slug: c.slug, label: c.label }))
-})
+const articleCategories: CategoryView[] = Array.from(new Set(rawArticles.map((a) => a.category))).map((label) => ({
+  slug: slugify(label),
+  label,
+}))
 
-export const getArticles = cache(
-  async ({ category, limit = 100 }: { category?: string; limit?: number } = {}): Promise<ArticleView[]> => {
-    const payload = await getClient()
-    const res = await payload.find({
-      collection: 'articles',
-      where: category ? { 'category.slug': { equals: category } } : undefined,
-      sort: '-publishedAt',
-      limit,
-      depth: 2,
-    })
-    return res.docs.map(toArticle)
-  },
-)
+const articles: ArticleView[] = rawArticles
+  .map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt,
+    content: a.content,
+    category: articleCategories.find((c) => c.label === a.category) ?? { slug: slugify(a.category), label: a.category },
+    publishedAt: new Date(a.date).toISOString(),
+    seo: {},
+    updatedAt: new Date(a.date).toISOString(),
+  }))
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
 
-export const getArticleBySlug = cache(async (slug: string): Promise<ArticleView | null> => {
-  const payload = await getClient()
-  const res = await payload.find({
-    collection: 'articles',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 2,
-  })
-  return res.docs[0] ? toArticle(res.docs[0]) : null
-})
+export async function getArticleCategories(): Promise<CategoryView[]> {
+  return articleCategories
+}
 
-/* ---------- leads ---------- */
+export async function getArticles({ category, limit = 100 }: { category?: string; limit?: number } = {}): Promise<ArticleView[]> {
+  return articles.filter((a) => !category || a.category.slug === category).slice(0, limit)
+}
 
+export async function getArticleBySlug(slug: string): Promise<ArticleView | null> {
+  return articles.find((a) => a.slug === slug) ?? null
+}
+
+/* ---------- leads (mock) ---------- */
+
+const leads: Array<Record<string, unknown>> = []
+
+/** Mock: keeps the submission in memory and logs it. Nothing is persisted. */
 export async function createLead(data: {
   name: string
   phone: string
@@ -227,8 +122,7 @@ export async function createLead(data: {
   message: string
   sourcePage?: string
 }) {
-  const payload = await getClient()
-  const lead: Omit<Lead, 'id' | 'createdAt' | 'updatedAt'> = { ...data, status: 'new' }
-  // Local API bypasses collection access (public create is closed on REST).
-  return payload.create({ collection: 'leads', data: lead, overrideAccess: true })
+  leads.push({ ...data, createdAt: new Date().toISOString() })
+  console.info('[lead][mock] received:', { name: data.name, phone: data.phone, subject: data.subject })
+  return { id: leads.length }
 }

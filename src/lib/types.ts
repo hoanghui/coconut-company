@@ -1,5 +1,3 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-
 export interface ImageView {
   url: string
   alt: string
@@ -65,7 +63,8 @@ export interface ArticleView {
   slug: string
   title: string
   excerpt: string
-  content: SerializedEditorState
+  /** Article body as plain paragraphs. */
+  content: string[]
   cover?: ImageView
   category: CategoryView
   publishedAt: string
