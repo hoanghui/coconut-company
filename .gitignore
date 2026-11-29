@@ -23,3 +23,15 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Next / Payload
+.next
+out
+.env
+.env.*
+!.env.example
+next-env.d.ts
+*.db
+*.db-journal
+/media
+tsconfig.tsbuildinfo

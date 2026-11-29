@@ -1,0 +1,232 @@
+@import "tailwindcss";
+@source "../../components";
+
+@theme {
+  --font-sans: var(--font-be-vietnam), "Be Vietnam Pro", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-barlow), "Barlow Condensed", "Oswald", system-ui, sans-serif;
+
+  /* Deep coconut-river navy — primary brand color (text, panels, footer) */
+  --color-brand-50: #eef3fb;
+  --color-brand-100: #dbe5f5;
+  --color-brand-200: #b7caea;
+  --color-brand-300: #8ba8d8;
+  --color-brand-400: #5f84c2;
+  --color-brand-500: #3d63a4;
+  --color-brand-600: #29508d;
+  --color-brand-700: #1d4079;
+  --color-brand-800: #153261;
+  --color-brand-900: #0f2549;
+  --color-brand-950: #081a36;
+
+  /* Fresh lime — accent color (buttons, numerals, highlights). Use dark text ON lime. */
+  --color-clay-50: #f7fce8;
+  --color-clay-100: #ebf7c6;
+  --color-clay-200: #d8ef95;
+  --color-clay-300: #c3e45f;
+  --color-clay-400: #aade41;
+  --color-clay-500: #90b800;
+  --color-clay-600: #5f7d00;
+  --color-clay-700: #4a6200;
+  --color-clay-800: #394b05;
+  --color-clay-900: #283508;
+
+  /* Warm cream / beige backgrounds */
+  --color-sand-50: #fffff2;
+  --color-sand-100: #f0ece3;
+  --color-sand-200: #e4ddcc;
+
+  /* Sunny yellow for corner brackets and big numerals */
+  --color-sun-300: #f5ff6b;
+  --color-sun-400: #ecf33a;
+  --color-sun-500: #f2c500;
+
+  --shadow-soft: 0 4px 24px -8px rgb(8 26 54 / 0.14);
+  --shadow-lift: 0 24px 50px -16px rgb(8 26 54 / 0.32);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-brand-950);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2 {
+    text-transform: uppercase;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-fade-up {
+    animation: fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.8s ease-out both;
+  }
+
+  /* Scroll-triggered 3D reveal: toggled by <Reveal> once a section enters the viewport.
+     Each variant starts rotated in 3D space and settles flat on `.is-visible`. */
+  .reveal {
+    opacity: 0;
+    transform: perspective(1100px) rotateX(-26deg) translateY(48px) scale(0.96);
+    transform-origin: 50% 0%;
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .reveal[data-fx='left'] {
+    transform: perspective(1100px) rotateY(26deg) translateX(-70px);
+    transform-origin: 0% 50%;
+  }
+  .reveal[data-fx='right'] {
+    transform: perspective(1100px) rotateY(-26deg) translateX(70px);
+    transform-origin: 100% 50%;
+  }
+  .reveal[data-fx='zoom'] {
+    transform: perspective(1100px) translateZ(-220px) scale(0.92);
+    transform-origin: 50% 50%;
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @keyframes float-3d {
+    0%, 100% { transform: perspective(900px) rotateY(-10deg) rotateX(4deg) translateY(0); }
+    50% { transform: perspective(900px) rotateY(12deg) rotateX(-3deg) translateY(-14px); }
+  }
+  .animate-float-3d {
+    animation: float-3d 7s ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-1.2deg); }
+    50% { transform: rotate(1.2deg); }
+  }
+  .animate-sway {
+    animation: sway 9s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-float-3d,
+  .animate-sway {
+    animation: none;
+  }
+}
+
+/* No-JS visitors and crawlers that don't run scripts still see all content. */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Rich text from the CMS (article body) */
+.article-body {
+  color: color-mix(in srgb, var(--color-brand-900) 85%, transparent);
+  line-height: 1.8;
+}
+.article-body > * + * {
+  margin-top: 1.25rem;
+}
+.article-body h2 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-top: 2.25rem;
+  color: var(--color-brand-950);
+}
+.article-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1.75rem;
+  color: var(--color-brand-950);
+}
+.article-body ul,
+.article-body ol {
+  padding-left: 1.4rem;
+}
+.article-body ul {
+  list-style: disc;
+}
+.article-body ol {
+  list-style: decimal;
+}
+.article-body a {
+  color: var(--color-brand-700);
+  text-decoration: underline;
+}
+.article-body blockquote {
+  border-left: 3px solid var(--color-clay-400);
+  padding-left: 1rem;
+  font-style: italic;
+}
+.article-body img {
+  border-radius: 1rem;
+}
+
+/* Light sheen that follows the pointer on <TiltCard> */
+.tilt-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  background: radial-gradient(circle at var(--sheen-x, 50%) var(--sheen-y, 50%), rgb(255 255 255 / 0.28), transparent 55%);
+}
+.tilt-card:hover::after {
+  opacity: 1;
+}

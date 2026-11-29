@@ -4,10 +4,12 @@ import SectionHeading from '../ui/SectionHeading'
 import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
 import ProductCard from '../products/ProductCard'
-import { products } from '../../data/products'
+import TiltCard from '../ui/TiltCard'
+import { getProducts } from '@/lib/data'
 
-export default function ProductsPreview() {
-  const featured = products.slice(0, 6)
+export default async function ProductsPreview() {
+  const featuredList = await getProducts({ featured: true, limit: 6 })
+  const featured = featuredList.length ? featuredList : await getProducts({ limit: 6 })
 
   return (
     <section className="bg-brand-50/50 py-20 lg:py-28">
@@ -26,7 +28,9 @@ export default function ProductsPreview() {
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((product, index) => (
             <Reveal key={product.slug} delay={(index % 3) * 90}>
-              <ProductCard product={product} />
+              <TiltCard>
+                <ProductCard product={product} />
+              </TiltCard>
             </Reveal>
           ))}
         </div>

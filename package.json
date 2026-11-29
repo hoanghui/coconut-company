@@ -1,30 +1,52 @@
 {
   "name": "tien-phuoc-tai",
+  "version": "1.0.0",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "seed": "tsx scripts/seed.ts",
+    "lint": "oxlint"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/db-sqlite": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/richtext-lexical": "3.94.2",
+    "@payloadcms/storage-vercel-blob": "3.94.2",
+    "@payloadcms/translations": "3.94.2",
+    "@payloadcms/ui": "3.94.2",
     "clsx": "^2.1.1",
+    "graphql": "^16.8.1",
     "lucide-react": "^1.41.0",
+    "next": "16.4.6",
+    "payload": "3.94.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.3"
+    "server-only": "^0.0.1",
+    "sharp": "0.35.5",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.1.0",
-    "oxlint": "^1.79.0",
+    "dotenv": "^17.0.0",
+    "oxlint": "^1.95.0",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.20.0",
     "typescript": "~6.0.2",
-    "vite": "^8.2.2"
+    "vitest": "^4.0.0"
   }
 }

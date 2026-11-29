@@ -1,48 +1,81 @@
-# Tiến Phước Tài — Website
+# Tiến Phước Tài — Website + Admin
 
-Website công ty **Tiến Phước Tài** (xơ dừa & mụn dừa), xây dựng theo phong cách
-hiện đại, lấy cảm hứng bố cục từ [duaxanh.vn](https://duaxanh.vn).
+Website công ty **Tiến Phước Tài** (xơ dừa & mụn dừa): giao diện hiện đại, chuẩn SEO, kèm trang quản trị
+để khách tự cập nhật nội dung.
 
 ## Công nghệ
 
-- React 19 + TypeScript
-- Vite 8
-- React Router 7 (nhiều trang, client-side routing)
-- Tailwind CSS 4
-- lucide-react (icon)
+- **Next.js 16** (App Router, Server Components, ISR) + React 19 + TypeScript
+- **Payload CMS 3** chạy ngay trong app → trang quản trị tại `/admin` (tiếng Việt)
+- **Tailwind CSS 4**, `next/font`, `next/image`, lucide-react
+- DB: **SQLite** khi phát triển, **Postgres** (Neon…) khi deploy — chọn tự động theo `DATABASE_URL`
+- Ảnh: lưu local `./media`, hoặc **Vercel Blob** nếu có `BLOB_READ_WRITE_TOKEN`
+- **pnpm**, Vitest, oxlint
 
 ## Chạy dự án
 
 ```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # build production vào dist/
-npm run preview   # xem thử bản build
+pnpm install
+cp .env.example .env          # rồi đặt PAYLOAD_SECRET (openssl rand -hex 32)
+pnpm seed                     # nạp dữ liệu mẫu + tạo tài khoản admin
+pnpm dev                      # http://localhost:3000   |   admin: /admin
 ```
 
-## Cấu trúc thư mục
+Tài khoản admin mặc định lấy từ `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` trong `.env`.
+**Đổi mật khẩu ngay khi dùng thật.**
+
+| Lệnh | Việc |
+|---|---|
+| `pnpm build && pnpm start` | build & chạy production |
+| `pnpm test` | unit test (slug, schema form, SEO/JSON-LD, rate limit) |
+| `pnpm typecheck` / `pnpm lint` | kiểm tra kiểu / lint |
+| `pnpm generate:types` | sinh lại `src/payload-types.ts` sau khi sửa collection |
+| `pnpm generate:importmap` | sinh lại import map của admin sau khi thêm component admin |
+
+## Cấu trúc
 
 ```
 src/
-  components/
-    layout/     Header, Footer, Layout (khung trang + nút hotline nổi)
-    ui/         Container, Button, Badge, ArtPanel, PageHero, SectionHeading...
-    home/       Các section riêng của trang chủ
-    products/   ProductCard, CategoryFilter
-    news/       NewsCard
-  data/         Nội dung: company.ts, products.ts, news.ts
-  pages/        Home, About, Products, ProductDetail, News, NewsDetail, Contact, NotFound
+  app/(frontend)/   Website: trang chủ, giới thiệu, sản phẩm, tin tức, liên hệ, /og (ảnh chia sẻ)
+  app/(payload)/    Admin + REST API của Payload (không sửa tay)
+  app/sitemap.ts, robots.ts
+  collections/      Products, Articles, Leads, Media, Users, các Categories
+  globals/          SiteSettings (thông tin công ty, số liệu, quy trình, cảm nhận khách…)
+  components/       layout/ home/ products/ news/ contact/ ui/ admin/
+  lib/              data.ts (truy vấn CMS), seo.ts (metadata + JSON-LD), lead-schema.ts…
+  data/             Dữ liệu mẫu gốc — chỉ dùng cho `pnpm seed` và làm giá trị dự phòng
+scripts/seed.ts
+tests/
 ```
 
-## Trước khi đưa lên production
+## SEO đã cấu hình
 
-Nội dung hiện là dữ liệu mẫu, cần thay thế bằng thông tin thật:
+- `metadataBase`, title template, canonical, Open Graph/Twitter, `lang="vi"`, `vi_VN`
+- Metadata theo từng sản phẩm/bài viết (đọc trường SEO trong admin, có giá trị dự phòng)
+- `sitemap.xml` sinh động từ CMS, `robots.txt` chặn `/admin` và `/api`
+- JSON-LD: `Organization`+`LocalBusiness`, `WebSite`, `Product` (+Offer nếu nhập "Giá số"), `Article`, `BreadcrumbList`
+- Trang lọc/tìm kiếm tự gắn `noindex` để tránh trùng nội dung
+- Ảnh chia sẻ mặc định sinh tại `/og`; alt ảnh bắt buộc nhập trong admin
 
-- `src/data/company.ts` — thông tin công ty, hotline, email, địa chỉ, số liệu
-  thống kê, **testimonials khách hàng (hiện là placeholder minh hoạ)**.
-- `src/data/products.ts`, `src/data/news.ts` — danh sách sản phẩm và bài viết.
-- Ảnh sản phẩm/hình ảnh hiện đang dùng `ArtPanel` (khối gradient + icon theo
-  màu thương hiệu) thay cho ảnh thật — nên thay bằng ảnh chụp thực tế trong
-  `components/ui/ArtPanel.tsx` hoặc thay từng nơi sử dụng bằng thẻ `<img>`.
-- Bản đồ trong trang Liên hệ (`src/pages/Contact.tsx`) đang trỏ tới vị trí
-  "Bến Tre" chung — nên cập nhật toạ độ/địa chỉ chính xác của nhà máy.
+## Cập nhật nội dung
+
+Sửa trong admin → website cập nhật ngay (revalidate theo từng trang), có thêm làm tươi nền mỗi 5 phút.
+Form liên hệ lưu vào **Liên hệ khách hàng** (có trạng thái Mới / Đã liên hệ / Đã chốt).
+
+## Deploy (Vercel + Neon)
+
+1. Tạo DB Postgres (Neon), lấy `DATABASE_URL`.
+2. Đặt biến môi trường trên Vercel: `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL`,
+   `BLOB_READ_WRITE_TOKEN` (tạo Blob store), và **lần deploy đầu** thêm `PAYLOAD_DB_PUSH=true` để tự tạo bảng.
+   (Cho production thật nên chuyển sang `payload migrate:create` + `payload migrate`.)
+3. Chạy `pnpm seed` một lần với `DATABASE_URL` trỏ tới DB đó.
+
+## Trước khi giao cho khách
+
+Nội dung hiện là dữ liệu mẫu, cần thay bằng thông tin thật (qua admin):
+
+- Hotline, email, địa chỉ, **MST (`1801xxxxxx`)**, toạ độ bản đồ, link mạng xã hội — *Cấu hình → Thông tin công ty*.
+- **Cảm nhận khách hàng là nội dung minh hoạ** — thay bằng phản hồi thật hoặc xoá.
+- Chưa có ảnh thật: giao diện đang dùng khối gradient thay thế. Upload ảnh vào *Thư viện ảnh* rồi gắn vào
+  sản phẩm / bài viết / ảnh hero — website tự dùng ảnh thật.
+- `rate-limit` form liên hệ là in-memory (đủ cho demo); production nên dùng Redis/Upstash.

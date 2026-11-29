@@ -2,9 +2,10 @@ import { Quote } from 'lucide-react'
 import Container from '../ui/Container'
 import SectionHeading from '../ui/SectionHeading'
 import Reveal from '../ui/Reveal'
-import { testimonials } from '../../data/company'
+import { getSiteContent } from '@/lib/data'
 
-export default function Testimonials() {
+export default async function Testimonials() {
+  const { testimonials } = await getSiteContent()
   return (
     <section className="py-20 lg:py-28">
       <Container>
